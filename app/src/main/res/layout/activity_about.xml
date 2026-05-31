@@ -258,7 +258,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Choose your billing month from the dropdown menu"
+                            android:text="Choose the billing month from the dropdown list (January to December)"
                             android:textSize="12sp"
                             android:textColor="#666666" />
 
@@ -293,7 +293,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="ENTER USAGE"
+                            android:text="ENTER UNITS"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             android:textColor="#2196F3" />
@@ -336,7 +336,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="ENTER REBATE"
+                            android:text="SET REBATE"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             android:textColor="#2196F3" />
@@ -344,7 +344,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Input rebate percentage (0% - 5%)"
+                            android:text="Slide the rebate bar to apply discount (0% - 5%)"
                             android:textSize="12sp"
                             android:textColor="#666666" />
 
@@ -387,7 +387,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Click 'CALCULATE NOW' to see your bill breakdown"
+                            android:text="Click 'CALCULATE NOW' to see your total charges and final cost"
                             android:textSize="12sp"
                             android:textColor="#666666" />
 
@@ -422,7 +422,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="SAVE RECORD"
+                            android:text="SAVE BILL"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             android:textColor="#2196F3" />
@@ -442,7 +442,8 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="16dp">
 
                     <TextView
                         android:layout_width="32dp"
@@ -464,7 +465,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="MANAGE RECORDS"
+                            android:text="VIEW RECORDS"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             android:textColor="#2196F3" />
@@ -472,7 +473,49 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Tap 'RECORDS' to view, edit, or delete saved bills"
+                            android:text="Click 'RECORDS' to see all your saved bills"
+                            android:textSize="12sp"
+                            android:textColor="#666666" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Step 7 - NEW -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:text="7"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="#FFFFFF"
+                        android:background="@drawable/step_circle"
+                        android:gravity="center"
+                        android:layout_marginEnd="12dp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="MANAGE BILLS"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:textColor="#2196F3" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Tap on any bill to view details, edit, or delete it"
                             android:textSize="12sp"
                             android:textColor="#666666" />
 
@@ -824,7 +867,7 @@
                     android:id="@+id/txtGitHubLink"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="https://github.com/2024783355-dev/ElectricityBillCalculator"
+                    android:text="https://github.com/2024783355-dev/PowerBillApps"
                     android:textSize="13sp"
                     android:textColor="#2196F3"
                     android:autoLink="web"

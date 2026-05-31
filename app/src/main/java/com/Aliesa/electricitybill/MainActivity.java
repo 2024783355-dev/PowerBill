@@ -2,10 +2,12 @@ package com.Aliesa.electricitybill;
 
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -13,31 +15,29 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import android.content.Intent;
 
-/**
- * MainActivity - Main screen of the Electricity Bill Calculator
- * Handles user input, calculation, and navigation to other activities
- */
 public class MainActivity extends AppCompatActivity {
 
-    // UI Components - Input fields and buttons
-    private Spinner spinnerMonth;           // Month selection dropdown
-    private EditText editUnits, editRebate; // Input fields for units and rebate
-    private Button btnCalculate, btnSave, btnViewRecords, btnAbout;  // Buttons
-    private CardView cardResults;           // Results card (initially hidden)
+    // UI Components
+    private Spinner spinnerMonth;
+    private EditText editUnits;
+    private SeekBar seekBarRebate;
+    private TextView txtRebateValue;
+    private Button btnCalculate, btnSave, btnViewRecords, btnAbout;
+    private CardView cardResults;
 
     // Result display TextViews
     private TextView txtResultTotalCharges, txtResultRebateAmount, txtResultFinalCost;
 
     // Variables for calculation
-    private String selectedMonth;    // Currently selected month
-    private int unitsUsed;           // Electricity usage in kWh
-    private double rebatePercent;    // Rebate percentage (0-5)
-    private double totalCharges;     // Calculated total charges
-    private double finalCost;        // Final cost after rebate
-    private double rebateAmount;     // Rebate amount deducted
-    private AppDatabase database;    // Room database instance
+    private String selectedMonth;
+    private int unitsUsed;
+    private double rebatePercent;
+    private double totalCharges;
+    private double finalCost;
+    private double rebateAmount;
+    private AppDatabase database;
 
-    // Array of months for the spinner
+    // Months array
     private String[] months = {"January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December"};
 
@@ -46,20 +46,26 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Customize action bar title and styling
+        // Disable full-screen mode
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+
+        // Customize action bar
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle("⚡ PowerBill");
             getSupportActionBar().setElevation(0);
         }
 
-        // Initialize database instance
+        // Initialize database
         database = AppDatabase.getInstance(this);
 
-        // Initialize all UI components
+        // Initialize UI components
         initViews();
 
-        // Setup month spinner with adapter and listener
+        // Setup month spinner
         setupSpinner();
+
+        // Setup SeekBar (ONLY updates the percentage display, NO calculation)
+        setupSeekBar();
 
         // Setup button click listeners
         setupCalculateButton();
@@ -68,13 +74,11 @@ public class MainActivity extends AppCompatActivity {
         setupAboutButton();
     }
 
-    /**
-     * Initialize all UI component references
-     */
     private void initViews() {
         spinnerMonth = findViewById(R.id.spinnerMonth);
         editUnits = findViewById(R.id.editUnits);
-        editRebate = findViewById(R.id.editRebate);
+        seekBarRebate = findViewById(R.id.seekBarRebate);
+        txtRebateValue = findViewById(R.id.txtRebateValue);
         btnCalculate = findViewById(R.id.btnCalculate);
         btnSave = findViewById(R.id.btnSave);
         btnViewRecords = findViewById(R.id.btnViewRecords);
@@ -86,9 +90,6 @@ public class MainActivity extends AppCompatActivity {
         txtResultFinalCost = findViewById(R.id.txtResultFinalCost);
     }
 
-    /**
-     * Setup month spinner with array adapter and selection listener
-     */
     private void setupSpinner() {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, months);
@@ -107,20 +108,33 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * Setup Calculate button click listener
-     */
+    private void setupSeekBar() {
+        seekBarRebate.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                rebatePercent = progress;
+                txtRebateValue.setText(rebatePercent + "%");
+                // DO NOT call performCalculation() here
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+                // Nothing here
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                // DO NOT auto-calculate here - ONLY when user clicks CALCULATE button
+            }
+        });
+    }
+
     private void setupCalculateButton() {
         btnCalculate.setOnClickListener(v -> performCalculation());
     }
 
-    /**
-     * Perform bill calculation based on user inputs
-     * Validates inputs, calculates charges, and displays results
-     */
     private void performCalculation() {
         String unitsStr = editUnits.getText().toString().trim();
-        String rebateStr = editRebate.getText().toString().trim();
 
         // Validate units input
         if (unitsStr.isEmpty()) {
@@ -137,22 +151,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        // Validate rebate input
-        if (rebateStr.isEmpty()) {
-            editRebate.setError("Please enter rebate (0% - 5%)");
-            editRebate.requestFocus();
-            return;
-        }
-
-        rebatePercent = Double.parseDouble(rebateStr);
-
-        if (rebatePercent < 0 || rebatePercent > 5) {
-            editRebate.setError("Rebate must be between 0% and 5%");
-            editRebate.requestFocus();
-            return;
-        }
-
-        // Calculate charges using ElectricityCalculator class
+        // Calculate charges
         totalCharges = ElectricityCalculator.calculateTotalCharges(unitsUsed);
         finalCost = ElectricityCalculator.calculateFinalCost(totalCharges, rebatePercent);
         rebateAmount = totalCharges * (rebatePercent / 100);
@@ -164,9 +163,6 @@ public class MainActivity extends AppCompatActivity {
         txtResultFinalCost.setText(String.format("RM %.2f", finalCost));
     }
 
-    /**
-     * Save the calculated bill record to database
-     */
     private void saveRecordToDatabase() {
         if (selectedMonth == null || selectedMonth.isEmpty()) {
             Toast.makeText(this, "Please select a month", Toast.LENGTH_SHORT).show();
@@ -178,52 +174,42 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        // Create new ElectricityBill object
         ElectricityBill bill = new ElectricityBill(selectedMonth, unitsUsed,
                 totalCharges, rebatePercent, finalCost);
 
-        // Insert into database (Room operations must be on background thread)
         new Thread(() -> {
             database.electricityBillDao().insert(bill);
             runOnUiThread(() -> {
                 Toast.makeText(MainActivity.this, "✅ Bill saved successfully!", Toast.LENGTH_SHORT).show();
-                resetForm();           // Clear input fields
-                cardResults.setVisibility(View.GONE);  // Hide results
+                resetForm();
             });
         }).start();
     }
 
-    /**
-     * Reset all input fields and calculation variables
-     */
     private void resetForm() {
         editUnits.setText("");
-        editRebate.setText("");
-        unitsUsed = 0;
+        seekBarRebate.setProgress(0);
         rebatePercent = 0;
+        txtRebateValue.setText("0%");
+        unitsUsed = 0;
         totalCharges = 0;
         finalCost = 0;
         spinnerMonth.setSelection(0);
         selectedMonth = months[0];
         editUnits.setError(null);
-        editRebate.setError(null);
+        cardResults.setVisibility(View.GONE);
     }
 
-    /**
-     * Setup Save button click listener (quick save from main screen)
-     */
     private void setupSaveButton() {
         btnSave.setOnClickListener(v -> {
             String unitsStr = editUnits.getText().toString().trim();
-            String rebateStr = editRebate.getText().toString().trim();
 
-            if (unitsStr.isEmpty() || rebateStr.isEmpty()) {
+            if (unitsStr.isEmpty()) {
                 Toast.makeText(this, "Please calculate first before saving", Toast.LENGTH_SHORT).show();
                 return;
             }
 
             unitsUsed = Integer.parseInt(unitsStr);
-            rebatePercent = Double.parseDouble(rebateStr);
 
             if (unitsUsed >= 1 && unitsUsed <= 1000 && rebatePercent >= 0 && rebatePercent <= 5) {
                 totalCharges = ElectricityCalculator.calculateTotalCharges(unitsUsed);
@@ -235,9 +221,6 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * Setup View Records button - navigates to ViewRecordsActivity
-     */
     private void setupViewRecordsButton() {
         btnViewRecords.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, ViewRecordsActivity.class);
@@ -245,9 +228,6 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * Setup About button - navigates to AboutActivity
-     */
     private void setupAboutButton() {
         btnAbout.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, AboutActivity.class);
