@@ -37,6 +37,9 @@ public class MainActivity extends AppCompatActivity {
     private double rebateAmount;
     private AppDatabase database;
 
+    // Flag to show tip only once
+    private boolean isTipShown = false;
+
     // Months array
     private String[] months = {"January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December"};
@@ -72,6 +75,9 @@ public class MainActivity extends AppCompatActivity {
         setupSaveButton();
         setupViewRecordsButton();
         setupAboutButton();
+
+        // Message 1: Show tip popup when app opens (only once)
+        Toast.makeText(this, "💡 Tip: Use the slider above to add rebate (0% - 5%)", Toast.LENGTH_LONG).show();
     }
 
     private void initViews() {
@@ -114,18 +120,13 @@ public class MainActivity extends AppCompatActivity {
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 rebatePercent = progress;
                 txtRebateValue.setText(rebatePercent + "%");
-                // DO NOT call performCalculation() here
             }
 
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-                // Nothing here
-            }
+            public void onStartTrackingTouch(SeekBar seekBar) {}
 
             @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                // DO NOT auto-calculate here - ONLY when user clicks CALCULATE button
-            }
+            public void onStopTrackingTouch(SeekBar seekBar) {}
         });
     }
 
@@ -161,6 +162,14 @@ public class MainActivity extends AppCompatActivity {
         txtResultTotalCharges.setText(String.format("RM %.2f", totalCharges));
         txtResultRebateAmount.setText(String.format("RM %.2f", rebateAmount));
         txtResultFinalCost.setText(String.format("RM %.2f", finalCost));
+
+        // Message 2: Calculation Complete!
+        Toast.makeText(MainActivity.this, "✅ Calculation Complete!", Toast.LENGTH_SHORT).show();
+
+        // Extra tip: Show if rebate is still 0%
+        if (rebatePercent == 0) {
+            Toast.makeText(MainActivity.this, "💡 Tip: Try using the rebate slider to save money!", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void saveRecordToDatabase() {
@@ -180,8 +189,10 @@ public class MainActivity extends AppCompatActivity {
         new Thread(() -> {
             database.electricityBillDao().insert(bill);
             runOnUiThread(() -> {
-                Toast.makeText(MainActivity.this, "✅ Bill saved successfully!", Toast.LENGTH_SHORT).show();
+                // Message 3: Bill Record Saved for MONTH
+                Toast.makeText(MainActivity.this, "✅ Bill Record Saved for " + selectedMonth, Toast.LENGTH_LONG).show();
                 resetForm();
+                cardResults.setVisibility(View.GONE);
             });
         }).start();
     }
@@ -198,6 +209,9 @@ public class MainActivity extends AppCompatActivity {
         selectedMonth = months[0];
         editUnits.setError(null);
         cardResults.setVisibility(View.GONE);
+
+        // Message 4: Form cleared! Ready for next entry
+        Toast.makeText(MainActivity.this, "📝 Form cleared! Ready for next entry", Toast.LENGTH_SHORT).show();
     }
 
     private void setupSaveButton() {

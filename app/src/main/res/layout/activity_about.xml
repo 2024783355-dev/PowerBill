@@ -867,7 +867,7 @@
                     android:id="@+id/txtGitHubLink"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="https://github.com/2024783355-dev/PowerBillApps"
+                    android:text="https://github.com/2024783355-dev/PowerBill"
                     android:textSize="13sp"
                     android:textColor="#2196F3"
                     android:autoLink="web"
